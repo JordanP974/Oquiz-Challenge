@@ -91,12 +91,6 @@ ENTER # laisse vide
 # Où est la clé SSH ? 
 ls ~/.ssh
 
-# Celle que je dois fournir à GitHub, c'est la clé publique
-cat ~/.ssh/oquiz_id_ed25519.pub
-
-# Ressemble à quelque chose comme (y compris l'e-mail et le ssh-ed25519) : 
-# ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAaVbMTsxJtcayl46reqIeTlUtLlKSHAE4uSZq3iIgWk enzo.testa@oclock.io
-
 # Démarrer l'agent SSH
 eval "$(ssh-agent -s)"
 
@@ -104,7 +98,11 @@ eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/oquiz_id_ed25519
 
 ## Déclarer notre clé publique auprès du dépôt GitHub à cloner
+# Celle que je dois fournir à GitHub, c'est la clé publique
+cat ~/.ssh/oquiz_id_ed25519.pub
 
+# Ressemble à quelque chose comme (y compris l'e-mail et le ssh-ed25519) : 
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAaVbMTsxJtcayl46reqIeTlUtLlKSHAE4uSZq3iIgWk enzo.testa@oclock.io
 # Copier la clé depuis le terminal 
 cat ~/.ssh/oquiz_id_ed25519.pub
 
@@ -208,7 +206,6 @@ CLIENT_LOCAL_PORT=8000
 # ADMINER
 ADMINER_LOCAL_PORT=8080
 
-
 ## sauvegarde du fichier
 
 Puis on sauvegarde : 
@@ -217,11 +214,7 @@ Puis on sauvegarde :
 Puis on quitte nano : 
 - `CTRL + X` 
 
-
-
-
 ## lancer l'application
-
 
 Il est temps de lancer l'application : 
 - `docker compose -p oquiz -f docker-compose.yml --env-file=.env.docker up -d`
