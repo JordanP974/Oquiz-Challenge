@@ -1,2 +1,3 @@
 .env.docker
 *.log
+docker-compose.dev.yml
