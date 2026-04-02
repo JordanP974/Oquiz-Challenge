@@ -33,23 +33,19 @@ before(() => {
   execSync(`docker rm -f oquiztest 2>/dev/null || true`); 
   
   // Créer un conteneur BDD dédié aux tests
-  execSync(`
-    docker run \
-    -d \
-    --name oquiztest \
-    -p ${process.env.POSTGRES_PORT}:5432 \
-    -e POSTGRES_USER=${process.env.POSTGRES_USER} \
-    -e POSTGRES_PASSWORD=${process.env.POSTGRES_PASSWORD} \
-    -e POSTGRES_DB=${process.env.POSTGRES_DB} \
-    postgres:17 
-  `);
+  execSync(
+    `docker run -d --name oquiztest -p ${process.env.POSTGRES_PORT}:5432 -e POSTGRES_USER=${process.env.POSTGRES_USER} -e POSTGRES_PASSWORD=${process.env.POSTGRES_PASSWORD} -e POSTGRES_DB=${process.env.POSTGRES_DB} postgres:17`,
+    { stdio: "inherit" }
+  );
 
   // Attendre une petite seconde pour s'assurer qu'elle tourne bien
-  execSync(`sleep 1`);
+  execSync(`sleep 5`);
 
   // Lancer les migrations sur la BDD de test
   // Note : les variables d'environnement (chargés via --env-file flag) sont passé au child process (execSync) par héritage 
   execSync(`npx prisma migrate deploy`);
+
+  execSync(`sleep 5`);
 
   // On lance un serveur de test
   server = app.listen(process.env.PORT);
