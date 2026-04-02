@@ -14,7 +14,6 @@
 - [SC01E03 - Modélisation BDD](./docs/cours/SC01E03.md)
 - [SC01E04 - TypeScript & Architecture](./docs/cours/SC01E04.md)
 
-
 ## Challenges
 
 - [CHALL-SC01E01 - O'vitrine (conception)](./docs/challenges/CHALL-SC01E01/CHALL-SC01E01.md)

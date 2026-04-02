@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import type { Server } from "node:http";
-import { after, before, beforeEach, type TestContext } from "node:test";
+import { after, before, beforeEach } from "node:test";
 import { app } from "../../src/app.ts";
 import { prisma } from "../../src/models/index.ts";
 
@@ -53,7 +53,7 @@ before(() => {
 
 
 // Hook beforeEach : s'exécute une fois avant chaque test
-beforeEach(async (t) => {
+beforeEach(async () => {
   await truncateTables();
 });
 

@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
 import { HttpClientError } from "../lib/errors.ts";
-import { config } from "../../config.ts";
 import z from "zod";
 
 
@@ -19,8 +18,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
       .json({
         status: 400,
         error: z.prettifyError(error)
-      }
-    );
+      });
   }
 
   // 2) Gérer les erreurs client controllées
@@ -36,7 +34,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
         status: error.status,
         error: error.message
       }
-    );
+      );
   }
 
   // Si l'erreur arrive à ce stade, il faut la logger avec un niveau approprié

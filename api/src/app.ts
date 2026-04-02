@@ -1,5 +1,5 @@
 import cors from "cors";
-import express, { type NextFunction } from "express";
+import express from "express";
 import { router as apiRouter } from "./routers/index.router.ts";
 import { config } from "../config.ts";
 import { globalErrorHandler } from "./middlewares/global-error-handler.ts";
