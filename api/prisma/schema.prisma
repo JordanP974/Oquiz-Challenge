@@ -8,13 +8,14 @@ generator client {
 }
 
 model User {
-  id         Int      @id @default(autoincrement())
-  firstname  String
-  lastname   String
-  email      String   @unique()
-  password   String
-  createdAt  DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  id            Int            @id @default(autoincrement())
+  firstname     String
+  lastname      String
+  email         String         @unique()
+  password      String
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @default(now()) @updatedAt
+  refreshTokens RefreshToken[]
 
   @@map("user")
 }
@@ -26,4 +27,15 @@ model Level {
   updated_at DateTime @default(now()) @updatedAt
 
   @@map("level")
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  token      String
+  user       User     @relation(fields: [user_id], references: [id])
+  user_id    Int
+  issued_at  DateTime @default(now())
+  expires_at DateTime
+
+  @@map("refresh_token")
 }
