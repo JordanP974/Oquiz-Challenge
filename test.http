@@ -1,0 +1,10 @@
+POST http://localhost:3001/api/auth/register
+Content-Type: application/json
+
+{
+  "firstname":"Camille",
+  "lastname": "Delmas",
+  "email": "camille.delmas@gmail.com",
+  "password": "12345Jaimelechocolat",
+  "confirm": "12345Jaimelechocolat"
+}
