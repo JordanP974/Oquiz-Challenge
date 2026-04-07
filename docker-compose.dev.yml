@@ -1,0 +1,57 @@
+# Docker Compose pour le développement
+# Pas de build d'image : on monte les sources directement dans les conteneurs
+# Lancement : docker compose -f docker-compose.dev.yml up
+
+services:
+  database:
+    container_name: database
+    image: postgres:17
+    restart: unless-stopped
+    volumes:
+      - oquiz-volume:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - ${POSTGRES_LOCAL_PORT}:5432
+
+  api:
+    image: node:22-alpine # On part directement de l'image Node, pas de build
+    working_dir: /app
+    command: sh -c "npm install && npm run dev" # Installation des deps puis démarrage en watch
+    environment:
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL}
+    ports:
+      - ${API_LOCAL_PORT}:3000
+    depends_on:
+      - database
+    volumes:
+      - ./api:/app # On mappe les sources de l'hôte dans le conteneur
+      - /app/node_modules # Volume anonyme pour isoler les node_modules du conteneur
+
+  client:
+    image: node:22-alpine # On part directement de l'image Node, pas de build
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host" # --host pour exposer Vite hors du conteneur
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+    ports:
+      - ${CLIENT_LOCAL_PORT}:5173 # Port par défaut de Vite (pas 80 comme nginx en prod)
+    depends_on:
+      - api
+    volumes:
+      - ./client:/app # On mappe les sources de l'hôte dans le conteneur
+      - /app/node_modules # Volume anonyme pour isoler les node_modules du conteneur
+
+  adminer:
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - ${ADMINER_LOCAL_PORT}:8080
+    depends_on:
+      - database
+
+volumes:
+  oquiz-volume:
