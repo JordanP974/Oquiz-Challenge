@@ -37,12 +37,15 @@ jobs:
 
       # Installer les dépendances
       - name: Install dependencies
+        working-directory: api
         run: npm install
 
       # Generate Prisma Client
       - name: Generate Prisma Client
-        run: npm run db:generate --prefix api
+        working-directory: api
+        run: npm run db:generate
 
       # Exécuter les tests
       - name: Run tests
-        run: npm run test --prefix api
+        working-directory: api
+        run: npm run test
