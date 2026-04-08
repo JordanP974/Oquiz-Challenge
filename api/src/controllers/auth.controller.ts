@@ -88,6 +88,7 @@ export async function loginUser(req: Request, res: Response) {
 }
 
 export async function logoutUser(req: Request, res: Response) {
+  await prisma.refreshToken.deleteMany({ where: { userId: req.user.id } });
   res.clearCookie("accessToken");
   res.clearCookie("refreshToken", { path: "/api/auth/refresh" });
   res.status(204).end();

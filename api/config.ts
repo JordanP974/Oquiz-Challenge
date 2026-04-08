@@ -1,6 +1,12 @@
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing required environment variable: ${name}`);
+  return value;
+}
+
 export const config = {
   port: parseInt(process.env.PORT || "3000"),
-  databaseUrl: process.env.DATABASE_URL || "",
+  databaseUrl: requireEnv("DATABASE_URL"),
   allowedOrigins: process.env.ALLOWED_ORIGINS || "*",
-  accessTokenSecret: process.env.ACCESS_TOKEN_SECRET || "access-secret",
+  accessTokenSecret: requireEnv("ACCESS_TOKEN_SECRET"),
 };

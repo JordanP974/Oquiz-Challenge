@@ -36,11 +36,14 @@ export function generateAuthTokens(user: User) {
   };
 }
 
+const isProduction = process.env.NODE_ENV === "production";
+
 export function setAccessTokenCookie(res: Response, accessToken: Token) {
   res.cookie("accessToken", accessToken.token, {
     httpOnly: true,
     maxAge: accessToken.expiresInMS,
     sameSite: "none",
+    secure: isProduction,
   });
 }
 
@@ -49,6 +52,7 @@ export function setRefreshTokenCookie(res: Response, refreshToken: Token) {
     httpOnly: true,
     maxAge: refreshToken.expiresInMS,
     sameSite: "none",
+    secure: isProduction,
     path: "/api/auth/refresh",
   });
 }
