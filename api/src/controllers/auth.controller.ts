@@ -87,7 +87,7 @@ export async function loginUser(req: Request, res: Response) {
   const { accessToken, refreshToken } = generateAuthTokens(user);
 
   // stocker/remplacer le token de refresh en db
-  replaceRefreshTokenInDatabase(refreshToken, user);
+  await replaceRefreshTokenInDatabase(refreshToken, user);
   // ajouter les headers pour définition des cookies
   setAccessTokenCookie(res, accessToken);
   setRefreshTokenCookie(res, refreshToken);

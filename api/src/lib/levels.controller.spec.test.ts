@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
 import assert from "node:assert";
-import { authedRequester } from "../../test/index.ts";
+import { adminRequester } from "../../test/index.ts";
 
 describe("[GET] /api/levels", () => {
   it("should return all levels from the database", async () => {
@@ -11,7 +11,7 @@ describe("[GET] /api/levels", () => {
     });
 
     // Act
-    const { data: body } = await authedRequester.get("/levels");
+    const { data: body } = await adminRequester.get("/levels");
 
     // Assert
     assert.strictEqual(body.length, levels.length);
@@ -25,7 +25,7 @@ describe("[GET] /api/levels/:id", () => {
     const LEVEL = { name: "Mon niveau" };
     const databaseLevel = await prisma.level.create({ data: LEVEL });
 
-    const { data: level } = await authedRequester.get(
+    const { data: level } = await adminRequester.get(
       `/levels/${databaseLevel.id}`,
     );
 
@@ -35,7 +35,7 @@ describe("[GET] /api/levels/:id", () => {
   it("should return a 404 when the requested level does not exist", async () => {
     const UNEXISTING_LEVEL_ID = 42;
 
-    const { status } = await authedRequester.get(
+    const { status } = await adminRequester.get(
       `/levels/${UNEXISTING_LEVEL_ID}`,
     );
 
@@ -49,7 +49,7 @@ describe("[POST] /api/levels", () => {
     const body = { name: "mon nouveau level" };
 
     // Act
-    await authedRequester.post("/levels", body);
+    await adminRequester.post("/levels", body);
 
     // Assert
     const createdLevel = await prisma.level.findFirst({
@@ -63,7 +63,7 @@ describe("[POST] /api/levels", () => {
     const body = { name: "mon nouveau level" };
 
     // Act
-    const { data: createdLevel } = await authedRequester.post("/levels", body);
+    const { data: createdLevel } = await adminRequester.post("/levels", body);
 
     // Assert
     assert.ok(createdLevel.id);
@@ -80,7 +80,7 @@ describe("[POST] /api/levels", () => {
 
     // Act
     // - tenter de creer le même
-    const httpResponse = await authedRequester.post("/levels", { name: NAME });
+    const httpResponse = await adminRequester.post("/levels", { name: NAME });
 
     // Assert
     // - 409
@@ -99,7 +99,7 @@ describe("[PATCH] /api/levels/:id", () => {
     const NEW_NAME = "Nouveau nom du niveau";
 
     // Act
-    const httpResponse = await authedRequester.patch(
+    const httpResponse = await adminRequester.patch(
       `/levels/${levelToUpdate.id}`,
       {
         name: NEW_NAME,
@@ -119,7 +119,7 @@ describe("[DELETE] /api/levels/:id", () => {
       data: { name: "Niveau à supprimer" },
     });
 
-    const { status } = await authedRequester.delete(`/levels/${level.id}`);
+    const { status } = await adminRequester.delete(`/levels/${level.id}`);
 
     assert.equal(status, 204);
     const remainingNumberOfLevels = await prisma.level.count();
@@ -129,7 +129,7 @@ describe("[DELETE] /api/levels/:id", () => {
   it("should return a 404 when the level to delete does not exist", async () => {
     const UNEXISTING_LEVEL_ID = 42;
 
-    const { status } = await authedRequester.delete(
+    const { status } = await adminRequester.delete(
       `/levels/${UNEXISTING_LEVEL_ID}`,
     );
 

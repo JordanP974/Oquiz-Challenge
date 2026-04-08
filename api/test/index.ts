@@ -16,16 +16,19 @@ export function generateFakeUser(user?: Partial<User>): User {
     lastname: "lastname",
     email: `user${fakeUserId}@oclock.io`,
     password: "P4$$word!1984",
-    role: "admin",
+    role: "member",
     created_at: new Date(),
     updated_at: new Date(),
     ...user,
   };
 }
 
-export const authedRequester = buildAuthedRequester(generateFakeUser());
-export const memberRequester = buildAuthedRequester(
-  generateFakeUser({ role: "member" }),
+export const memberRequester = buildAuthedRequester(generateFakeUser());
+export const authorRequester = buildAuthedRequester(
+  generateFakeUser({ role: "author" }),
+);
+export const adminRequester = buildAuthedRequester(
+  generateFakeUser({ role: "admin" }),
 );
 
 export function buildAuthedRequester(user: User) {

@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
-import { authedRequester } from "../../test/index.ts";
+import { adminRequester } from "../../test/index.ts";
 
 describe("[GET] /api/users", () => {
   it("should return an array containing the users from the database", async () => {
@@ -26,7 +26,7 @@ describe("[GET] /api/users", () => {
 
     // Act
     // - appel API
-    const { data: responseUsers } = await authedRequester.get("/users"); // data = le body jsonifié
+    const { data: responseUsers } = await adminRequester.get("/users"); // data = le body jsonifié
 
     // Assert
     // - s'assurer que le retour de l'API correspond bien à l'utilisateur qu'on a inséré en base avec prisma

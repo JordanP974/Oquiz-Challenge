@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { prisma } from "../models/index.ts";
-import { authedRequester } from "../../test/index.ts";
+import { adminRequester } from "../../test/index.ts";
 
 describe("globalErrorHandler", () => {
   const safePrismaLevelCreate = prisma.level.create;
@@ -14,7 +14,7 @@ describe("globalErrorHandler", () => {
     it.mock.method(console, "error", () => {}); // On désactive le log d'erreur pour ne pas polluer la console
 
     // ACT
-    const httpResponse = await authedRequester.post("/levels", {
+    const httpResponse = await adminRequester.post("/levels", {
       name: "Un level valide",
     });
 
