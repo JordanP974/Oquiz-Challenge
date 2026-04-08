@@ -1,10 +1,39 @@
 import axios from "axios";
+import { generateAuthTokens } from "../src/lib/tokens.ts";
+import type { User } from "../src/models/index.ts";
 
 // API BASE URL pour les tests
 export const apiBaseUrl = `http://localhost:${process.env.PORT}/api`;
 
-// Axios requester
-export const requester = axios.create({
-  baseURL: apiBaseUrl,
-  validateStatus: () => true
-});
+let fakeUserId = 0;
+
+// https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/Spread_syntax
+export function generateFakeUser(user?: Partial<User>): User {
+  fakeUserId++;
+  return {
+    id: fakeUserId,
+    firstname: "firstname",
+    lastname: "lastname",
+    email: `user${fakeUserId}@oclock.io`,
+    password: "P4$$word!1984",
+    role: "admin",
+    created_at: new Date(),
+    updated_at: new Date(),
+    ...user,
+  };
+}
+
+export const authedRequester = buildAuthedRequester(generateFakeUser());
+export const memberRequester = buildAuthedRequester(
+  generateFakeUser({ role: "member" }),
+);
+
+export function buildAuthedRequester(user: User) {
+  const { accessToken } = generateAuthTokens(user);
+
+  return axios.create({
+    baseURL: apiBaseUrl,
+    headers: { Authorization: `Bearer ${accessToken.token}` },
+    validateStatus: () => true,
+  });
+}
