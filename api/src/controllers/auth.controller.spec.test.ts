@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from "node:test";
 import argon2 from "argon2";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { prisma, type User } from "../models/index.ts";
+import { authedRequester } from "../../test/index.ts";
 
 describe("[POST] /auth/register", () => {
   // ARRANGE
@@ -132,5 +133,14 @@ describe("[POST] /auth/login", () => {
     const token = body.accessToken.token;
     const payload = jwt.decode(token) as JwtPayload;
     assert.strictEqual(payload.id, user.id);
+  });
+});
+
+describe("[GET] /auth/logout", () => {
+  it("should return a 204 status code and unset existing cookies", async () => {
+    const httpResponse = await authedRequester.get("/auth/logout");
+    assert.strictEqual(httpResponse.status, 204);
+    assert.match(httpResponse.headers.get("set-cookie")[0], /accessToken=;/);
+    assert.match(httpResponse.headers.get("set-cookie")[1], /refreshToken=;/);
   });
 });
