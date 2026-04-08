@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { randomBytes } from "node:crypto";
 import type { Response } from "express";
 import type { User } from "../models/index.ts";
 import { config } from "../../config.ts";
@@ -19,9 +20,7 @@ export function generateAuthTokens(user: User) {
     expiresIn: "15m",
   });
 
-  const refreshToken = jwt.sign(payload, config.refreshTokenSecret, {
-    expiresIn: "7d",
-  });
+  const refreshToken = randomBytes(64).toString("hex");
 
   return {
     accessToken: {
