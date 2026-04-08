@@ -2,7 +2,6 @@ import type { NextFunction, Request, Response } from "express";
 import { HttpClientError } from "../lib/errors.ts";
 import z from "zod";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function globalErrorHandler(
   error: Error,
   req: Request,
