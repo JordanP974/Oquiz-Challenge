@@ -5,3 +5,6 @@ export const router = Router();
 
 router.post("/auth/register", authController.registerUser);
 router.post("/auth/login", authController.loginUser);
+router.get("/auth/logout", authController.logoutUser);
+router.post("/auth/refresh", authController.refreshTokens);
+router.get("/auth/me", authController.getAuthenticatedUser);

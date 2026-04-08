@@ -5,6 +5,8 @@ import type { User } from "../models/index.ts";
 import z from "zod";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
 import { generateAuthTokens } from "../lib/tokens.ts";
+import jwt, { type JwtPayload } from "jsonwebtoken";
+import { config } from "../../config.ts";
 
 interface Token {
   token: string;
@@ -93,6 +95,12 @@ export async function loginUser(req: Request, res: Response) {
   res.json({ accessToken, refreshToken });
 }
 
+export async function logoutUser(req: Request, res: Response) {
+  res.clearCookie("accessToken");
+  res.clearCookie("refreshToken", { path: "/api/auth/refresh" });
+  res.status(204).json({ status: 204, message: "Sucessfully logged out" });
+}
+
 async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
   //effacer tous les refresh tokens de cet utilisateur
   await prisma.refreshToken.deleteMany({ where: { user_id: user.id } });
@@ -105,6 +113,57 @@ async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
       expires_at: new Date(new Date().valueOf() + refreshToken.expiresInMS),
     },
   });
+}
+
+export async function getAuthenticatedUser(req: Request, res: Response) {
+  const accessToken = extractAccessToken(req);
+  const payload = verifyAndDecodeJWT(accessToken);
+
+  const user = await prisma.user.findUnique({
+    where: { id: payload.id },
+    omit: { password: true },
+  });
+
+  if (!user)
+    throw new UnauthorizedError("Token payload doesn't match any user");
+
+  res.json(user);
+}
+
+export async function refreshTokens(req: Request, res: Response) {
+  const token = req.cookies?.refreshToken || req.body?.refreshToken;
+
+  if (!token) throw new UnauthorizedError("Refresh token not provided");
+  // au choix, on peut récupérer l'id du propriétaire du token dans le payload ou dans la db
+  const existingToken = await prisma.refreshToken.findFirst({
+    where: { token },
+    include: { user: true },
+  });
+  if (!existingToken) throw new UnauthorizedError("Invalid Refresh token");
+
+  console.log(existingToken);
+  if (existingToken.expires_at < new Date()) {
+    await prisma.refreshToken.delete({ where: { id: existingToken.id } });
+    throw new UnauthorizedError("Invalid Refresh token");
+  }
+  const { accessToken, refreshToken } = generateAuthTokens(existingToken.user);
+  await replaceRefreshTokenInDatabase(refreshToken, existingToken.user);
+  setAccessTokenCookie(res, accessToken);
+  setRefreshTokenCookie(res, refreshToken);
+  res.json({ accessToken, refreshToken });
+
+  /* si on utilise un JWT pour le refresh, on peut le valider et récupérer l'id de l'utilistaeur dedans
+  try{
+    const payload = jwt.verify(token, config.refreshTokenSecret)
+    const user = await prisma.user.findUnique({where:{id:payload.id}});
+    if(!user) throw new UnauthorizedError("Invalid Refresh token");
+    const { accessToken, refreshToken } = generateAuthTokens(existingToken.user);
+    await replaceRefreshTokenInDatabase(refreshToken, existingToken.user);
+    setAccessTokenCookie(res, accessToken);
+    setRefreshTokenCookie(res, refreshToken);
+    res.json({ accessToken, refreshToken });
+  } 
+  */
 }
 
 function setAccessTokenCookie(res: Response, accessToken: Token) {
@@ -124,4 +183,30 @@ function setRefreshTokenCookie(res: Response, refreshToken: Token) {
     sameSite: "none",
     path: "/api/auth/refresh",
   });
+}
+
+function extractAccessToken(req: Request): string {
+  // https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/Optional_chaining
+  if (typeof req.cookies?.accessToken === "string") {
+    return req.cookies.accessToken;
+  }
+
+  if (typeof req.headers?.authorization === "string") {
+    return req.headers.authorization.split(" ")[1];
+  }
+
+  throw new UnauthorizedError("Acces Token not provided");
+}
+
+function verifyAndDecodeJWT(accessToken: string): JwtPayload {
+  try {
+    const payload = jwt.verify(
+      accessToken,
+      config.accessTokenSecret,
+    ) as JwtPayload;
+    return payload;
+  } catch (error) {
+    console.error(error);
+    throw new UnauthorizedError("Invalid or expired access token");
+  }
 }
