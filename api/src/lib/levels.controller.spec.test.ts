@@ -86,7 +86,7 @@ describe("[POST] /api/levels", () => {
     // - 409
     assert.strictEqual(httpResponse.status, 409);
     // - body explicatif
-    assert.match(httpResponse.data.error, /Tag name already taken/);
+    assert.match(httpResponse.data.error, /Level name already taken/);
   });
 });
 

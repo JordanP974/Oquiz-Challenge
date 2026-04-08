@@ -28,7 +28,9 @@ function extractAccessToken(req: Request): string {
 
   // Ici on s'appuie sur le schéma classique: Authorization: Bearer <token>.
   if (typeof req.headers?.authorization === "string") {
-    return req.headers.authorization.split(" ")[1];
+    const token = req.headers.authorization.split(" ")[1];
+    if (!token) throw new UnauthorizedError("Access token not provided");
+    return token;
   }
 
   // Sans token exploitable, on renvoie une erreur d'authentification.

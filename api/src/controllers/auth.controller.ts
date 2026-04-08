@@ -4,15 +4,7 @@ import { prisma } from "../models/index.ts";
 import type { User } from "../models/index.ts";
 import z from "zod";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
-import { generateAuthTokens } from "../lib/tokens.ts";
-import jwt, { type JwtPayload } from "jsonwebtoken";
-import { config } from "../../config.ts";
-
-interface Token {
-  token: string;
-  type: string;
-  expiresInMS: number;
-}
+import { generateAuthTokens, setAccessTokenCookie, setRefreshTokenCookie, type Token } from "../lib/tokens.ts";
 
 export async function registerUser(req: Request, res: Response) {
   const registerUserBodySchema = z
@@ -98,7 +90,7 @@ export async function loginUser(req: Request, res: Response) {
 export async function logoutUser(req: Request, res: Response) {
   res.clearCookie("accessToken");
   res.clearCookie("refreshToken", { path: "/api/auth/refresh" });
-  res.status(204).json({ status: 204, message: "Sucessfully logged out" });
+  res.status(204).end();
 }
 
 export async function getAuthenticatedUser(req: Request, res: Response) {
@@ -124,7 +116,6 @@ export async function refreshTokens(req: Request, res: Response) {
   });
   if (!existingToken) throw new UnauthorizedError("Invalid Refresh token");
 
-  console.log(existingToken);
   if (existingToken.expires_at < new Date()) {
     await prisma.refreshToken.delete({ where: { id: existingToken.id } });
     throw new UnauthorizedError("Invalid Refresh token");
@@ -134,19 +125,6 @@ export async function refreshTokens(req: Request, res: Response) {
   setAccessTokenCookie(res, accessToken);
   setRefreshTokenCookie(res, refreshToken);
   res.json({ accessToken, refreshToken });
-
-  /* si on utilise un JWT pour le refresh, on peut le valider et récupérer l'id de l'utilistaeur dedans
-  try{
-    const payload = jwt.verify(token, config.refreshTokenSecret)
-    const user = await prisma.user.findUnique({where:{id:payload.id}});
-    if(!user) throw new UnauthorizedError("Invalid Refresh token");
-    const { accessToken, refreshToken } = generateAuthTokens(existingToken.user);
-    await replaceRefreshTokenInDatabase(refreshToken, existingToken.user);
-    setAccessTokenCookie(res, accessToken);
-    setRefreshTokenCookie(res, refreshToken);
-    res.json({ accessToken, refreshToken });
-  } 
-  */
 }
 
 async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
@@ -160,24 +138,5 @@ async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
       issued_at: new Date(),
       expires_at: new Date(new Date().valueOf() + refreshToken.expiresInMS),
     },
-  });
-}
-
-function setAccessTokenCookie(res: Response, accessToken: Token) {
-  res.cookie("accessToken", accessToken.token, {
-    httpOnly: true,
-    maxAge: accessToken.expiresInMS,
-    // secure: true
-    sameSite: "none",
-  });
-}
-
-function setRefreshTokenCookie(res: Response, refreshToken: Token) {
-  res.cookie("refreshToken", refreshToken.token, {
-    httpOnly: true,
-    maxAge: refreshToken.expiresInMS,
-    // secure: true
-    sameSite: "none",
-    path: "/api/auth/refresh",
   });
 }

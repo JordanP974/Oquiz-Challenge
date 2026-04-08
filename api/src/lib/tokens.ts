@@ -1,6 +1,13 @@
 import jwt from "jsonwebtoken";
+import type { Response } from "express";
 import type { User } from "../models/index.ts";
 import { config } from "../../config.ts";
+
+export interface Token {
+  token: string;
+  type: string;
+  expiresInMS: number;
+}
 
 export function generateAuthTokens(user: User) {
   const payload = {
@@ -28,4 +35,21 @@ export function generateAuthTokens(user: User) {
       expiresInMS: 7 * 24 * 60 * 60 * 1000,
     },
   };
+}
+
+export function setAccessTokenCookie(res: Response, accessToken: Token) {
+  res.cookie("accessToken", accessToken.token, {
+    httpOnly: true,
+    maxAge: accessToken.expiresInMS,
+    sameSite: "none",
+  });
+}
+
+export function setRefreshTokenCookie(res: Response, refreshToken: Token) {
+  res.cookie("refreshToken", refreshToken.token, {
+    httpOnly: true,
+    maxAge: refreshToken.expiresInMS,
+    sameSite: "none",
+    path: "/api/auth/refresh",
+  });
 }
