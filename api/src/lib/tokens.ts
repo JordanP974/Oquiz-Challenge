@@ -5,6 +5,7 @@ import { config } from "../../config.ts";
 export function generateAuthTokens(user: User) {
   const payload = {
     id: user.id,
+    role: user.role,
   };
 
   const accessToken = jwt.sign(payload, config.accessTokenSecret, {

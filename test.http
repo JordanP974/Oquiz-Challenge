@@ -14,13 +14,13 @@ POST http://localhost:3001/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "g.plassard@yahoo.fr",
-  "password": "Password12345"
+  "email": "camille.delmas@gmail.com",
+  "password": "12345Jaimelechocolat"
 }
 
 ###
 GET http://localhost:3001/api/auth/me
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwiaWF0IjoxNzc1NjM0ODg3LCJleHAiOjE3NzU2MzU3ODd9.n1w-D9AqpvKhnoqSk-2SZwqPWRtkxo1oJlr8Bb2K6G4
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6Im1lbWJlciIsImlhdCI6MTc3NTY0MjY2NywiZXhwIjoxNzc1NjQzNTY3fQ.ZSExWhPr4OzNpY4Aeu9wDHRcfS98oja9pvq3xLvx6dE
 
 ###
 POST http://localhost:3001/api/auth/refresh
@@ -35,3 +35,6 @@ GET http://localhost:3001/api/auth/logout
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwiaWF0IjoxNzc1NjM0ODg3LCJleHAiOjE3NzU2MzU3ODd9.n1w-D9AqpvKhnoqSk-2SZwqPWRtkxo1oJlr8Bb2K6G4
 
 
+###
+GET http://localhost:3001/api/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6ImFkbWluIiwiaWF0IjoxNzc1NjQyOTAxLCJleHAiOjE3NzU2NDM4MDF9.ofiSJnCdaOLhIaXKPFH-OlMGlTudz6HoUcXy-1P8ZF8

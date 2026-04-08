@@ -13,6 +13,7 @@ model User {
   lastname      String
   email         String         @unique()
   password      String
+  role          Role           @default(member)
   created_at    DateTime       @default(now())
   updated_at    DateTime       @default(now()) @updatedAt
   refreshTokens RefreshToken[]
@@ -38,4 +39,10 @@ model RefreshToken {
   expires_at DateTime
 
   @@map("refresh_token")
+}
+
+enum Role {
+  member
+  author
+  admin
 }

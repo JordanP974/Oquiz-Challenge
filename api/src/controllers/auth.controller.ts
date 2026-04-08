@@ -101,26 +101,9 @@ export async function logoutUser(req: Request, res: Response) {
   res.status(204).json({ status: 204, message: "Sucessfully logged out" });
 }
 
-async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
-  //effacer tous les refresh tokens de cet utilisateur
-  await prisma.refreshToken.deleteMany({ where: { user_id: user.id } });
-  //ajouter le nouveau token de l'utilisateur
-  await prisma.refreshToken.create({
-    data: {
-      token: refreshToken.token,
-      user_id: user.id,
-      issued_at: new Date(),
-      expires_at: new Date(new Date().valueOf() + refreshToken.expiresInMS),
-    },
-  });
-}
-
 export async function getAuthenticatedUser(req: Request, res: Response) {
-  const accessToken = extractAccessToken(req);
-  const payload = verifyAndDecodeJWT(accessToken);
-
   const user = await prisma.user.findUnique({
-    where: { id: payload.id },
+    where: { id: req.user.id },
     omit: { password: true },
   });
 
@@ -166,6 +149,20 @@ export async function refreshTokens(req: Request, res: Response) {
   */
 }
 
+async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
+  //effacer tous les refresh tokens de cet utilisateur
+  await prisma.refreshToken.deleteMany({ where: { user_id: user.id } });
+  //ajouter le nouveau token de l'utilisateur
+  await prisma.refreshToken.create({
+    data: {
+      token: refreshToken.token,
+      user_id: user.id,
+      issued_at: new Date(),
+      expires_at: new Date(new Date().valueOf() + refreshToken.expiresInMS),
+    },
+  });
+}
+
 function setAccessTokenCookie(res: Response, accessToken: Token) {
   res.cookie("accessToken", accessToken.token, {
     httpOnly: true,
@@ -183,30 +180,4 @@ function setRefreshTokenCookie(res: Response, refreshToken: Token) {
     sameSite: "none",
     path: "/api/auth/refresh",
   });
-}
-
-function extractAccessToken(req: Request): string {
-  // https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Operators/Optional_chaining
-  if (typeof req.cookies?.accessToken === "string") {
-    return req.cookies.accessToken;
-  }
-
-  if (typeof req.headers?.authorization === "string") {
-    return req.headers.authorization.split(" ")[1];
-  }
-
-  throw new UnauthorizedError("Acces Token not provided");
-}
-
-function verifyAndDecodeJWT(accessToken: string): JwtPayload {
-  try {
-    const payload = jwt.verify(
-      accessToken,
-      config.accessTokenSecret,
-    ) as JwtPayload;
-    return payload;
-  } catch (error) {
-    console.error(error);
-    throw new UnauthorizedError("Invalid or expired access token");
-  }
 }
