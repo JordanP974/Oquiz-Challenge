@@ -14,29 +14,29 @@ model User {
   email         String         @unique()
   password      String
   role          Role           @default(member)
-  created_at    DateTime       @default(now())
-  updated_at    DateTime       @default(now()) @updatedAt
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")
   refreshTokens RefreshToken[]
 
   @@map("user")
 }
 
 model Level {
-  id         Int      @id @default(autoincrement())
-  name       String   @unique()
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  id        Int      @id @default(autoincrement())
+  name      String   @unique()
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("level")
 }
 
 model RefreshToken {
-  id         Int      @id @default(autoincrement())
-  token      String
-  user       User     @relation(fields: [user_id], references: [id])
-  user_id    Int
-  issued_at  DateTime @default(now())
-  expires_at DateTime
+  id        Int      @id @default(autoincrement())
+  token     String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int      @map("user_id")
+  issuedAt  DateTime @default(now()) @map("issued_at")
+  expiresAt DateTime @map("expires_at")
 
   @@map("refresh_token")
 }

@@ -17,8 +17,8 @@ export function generateFakeUser(user?: Partial<User>): User {
     email: `user${fakeUserId}@oclock.io`,
     password: "P4$$word!1984",
     role: "member",
-    created_at: new Date(),
-    updated_at: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
     ...user,
   };
 }

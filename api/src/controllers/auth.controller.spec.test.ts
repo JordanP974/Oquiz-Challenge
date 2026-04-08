@@ -243,11 +243,11 @@ describe("[POST] /auth/login", () => {
 
     // ASSERT
     const storedToken = await prisma.refreshToken.findFirst({
-      where: { user_id: user.id },
+      where: { userId: user.id },
     });
     assert.ok(storedToken);
     assert.ok(storedToken.token);
-    assert.ok(storedToken.expires_at > new Date());
+    assert.ok(storedToken.expiresAt > new Date());
   });
 });
 

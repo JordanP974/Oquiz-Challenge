@@ -51,8 +51,8 @@ export async function registerUser(req: Request, res: Response) {
     firstname: user.firstname,
     lastname: user.lastname,
     email: user.email,
-    created_at: user.created_at,
-    updated_at: user.updated_at,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
   });
 }
 
@@ -116,7 +116,7 @@ export async function refreshTokens(req: Request, res: Response) {
   });
   if (!existingToken) throw new UnauthorizedError("Invalid Refresh token");
 
-  if (existingToken.expires_at < new Date()) {
+  if (existingToken.expiresAt < new Date()) {
     await prisma.refreshToken.delete({ where: { id: existingToken.id } });
     throw new UnauthorizedError("Invalid Refresh token");
   }
@@ -129,14 +129,14 @@ export async function refreshTokens(req: Request, res: Response) {
 
 async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
   //effacer tous les refresh tokens de cet utilisateur
-  await prisma.refreshToken.deleteMany({ where: { user_id: user.id } });
+  await prisma.refreshToken.deleteMany({ where: { userId: user.id } });
   //ajouter le nouveau token de l'utilisateur
   await prisma.refreshToken.create({
     data: {
       token: refreshToken.token,
-      user_id: user.id,
-      issued_at: new Date(),
-      expires_at: new Date(new Date().valueOf() + refreshToken.expiresInMS),
+      userId: user.id,
+      issuedAt: new Date(),
+      expiresAt: new Date(new Date().valueOf() + refreshToken.expiresInMS),
     },
   });
 }

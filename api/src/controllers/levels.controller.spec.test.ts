@@ -67,8 +67,8 @@ describe("[POST] /api/levels", () => {
 
     // Assert
     assert.ok(createdLevel.id);
-    assert.ok(createdLevel.created_at);
-    assert.ok(createdLevel.updated_at);
+    assert.ok(createdLevel.createdAt);
+    assert.ok(createdLevel.updatedAt);
     assert.strictEqual(createdLevel.name, "mon nouveau level");
   });
 
@@ -109,7 +109,7 @@ describe("[PATCH] /api/levels/:id", () => {
     // Assert
     assert.strictEqual(httpResponse.status, 200);
     assert.strictEqual(httpResponse.data.name, NEW_NAME);
-    assert.notEqual(httpResponse.data.created_at, levelToUpdate.updated_at);
+    assert.notEqual(httpResponse.data.createdAt, levelToUpdate.updatedAt);
   });
 });
 

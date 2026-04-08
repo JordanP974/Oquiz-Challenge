@@ -74,7 +74,7 @@ export async function updateLevel(req: Request, res: Response) {
   // Mettre à jour le level en BDD et renvoyer le niveau mis à jour
   const updatedLevel = await prisma.level.update({
     where: { id: levelId },
-    data: { name, updated_at: new Date() },
+    data: { name, updatedAt: new Date() },
   });
   res.json(updatedLevel);
 }
