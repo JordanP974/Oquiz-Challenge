@@ -139,8 +139,11 @@ describe("[POST] /auth/login", () => {
 describe("[GET] /auth/logout", () => {
   it("should return a 204 status code and unset existing cookies", async () => {
     const httpResponse = await authedRequester.get("/auth/logout");
+    const setCookieHeader = httpResponse.headers["set-cookie"];
+
     assert.strictEqual(httpResponse.status, 204);
-    assert.match(httpResponse.headers.get("set-cookie")[0], /accessToken=;/);
-    assert.match(httpResponse.headers.get("set-cookie")[1], /refreshToken=;/);
+    assert.ok(Array.isArray(setCookieHeader));
+    assert.match(setCookieHeader[0]!, /accessToken=;/);
+    assert.match(setCookieHeader[1]!, /refreshToken=;/);
   });
 });
