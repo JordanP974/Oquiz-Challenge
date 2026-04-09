@@ -17,17 +17,94 @@ model User {
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")
   refreshTokens RefreshToken[]
+  quizzes       Quiz[]
+  attempts      Attempt[]
 
   @@map("user")
 }
 
+model Quiz {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String?
+  author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId    Int          @map("author_id")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
+  questions   Question[]
+  attempts    Attempt[]
+  tags        QuizHasTag[]
+
+  @@map("quiz")
+}
+
 model Level {
-  id        Int      @id @default(autoincrement())
-  name      String   @unique()
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  id        Int        @id @default(autoincrement())
+  name      String     @unique()
+  questions Question[]
 
   @@map("level")
+}
+
+model Question {
+  id          Int      @id @default(autoincrement())
+  description String
+  anecdote    String?
+  wikiLink    String?  @map("wiki_link")
+  quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId      Int      @map("quiz_id")
+  level       Level    @relation(fields: [levelId], references: [id])
+  levelId     Int      @map("level_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  choices     Choice[]
+
+  @@map("question")
+}
+
+model Choice {
+  id          Int      @id @default(autoincrement())
+  description String
+  isValid     Boolean  @default(false) @map("is_valid")
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId  Int      @map("question_id")
+
+  @@map("choice")
+}
+
+model Tag {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique()
+  color       String?
+  parentTag   Tag?         @relation("TagChildren", fields: [parentTagId], references: [id], onDelete: SetNull)
+  parentTagId Int?         @map("parent_tag_id")
+  children    Tag[]        @relation("TagChildren")
+  quizzes     QuizHasTag[]
+
+  @@map("tag")
+}
+
+model Attempt {
+  id               Int      @id @default(autoincrement())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           Int      @map("user_id")
+  quiz             Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId           Int      @map("quiz_id")
+  userScore        Int      @default(0) @map("user_score")
+  maxPossibleScore Int      @default(0) @map("max_possible_score")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("attempt")
+}
+
+model QuizHasTag {
+  quiz   Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizId Int  @map("quiz_id")
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  tagId  Int  @map("tag_id")
+
+  @@id([quizId, tagId])
+  @@map("quiz_has_tag")
 }
 
 model RefreshToken {
