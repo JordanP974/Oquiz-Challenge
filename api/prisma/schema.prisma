@@ -14,8 +14,8 @@ model User {
   email         String         @unique()
   password      String
   role          Role           @default(member)
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   refreshTokens RefreshToken[]
   quizzes       Quiz[]
   attempts      Attempt[]
@@ -29,8 +29,8 @@ model Quiz {
   description String?
   author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId    Int          @map("author_id")
-  createdAt   DateTime     @default(now()) @map("created_at")
-  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   questions   Question[]
   attempts    Attempt[]
   tags        QuizHasTag[]
@@ -41,6 +41,8 @@ model Quiz {
 model Level {
   id        Int        @id @default(autoincrement())
   name      String     @unique()
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   questions Question[]
 
   @@map("level")
@@ -55,8 +57,8 @@ model Question {
   quizId      Int      @map("quiz_id")
   level       Level    @relation(fields: [levelId], references: [id])
   levelId     Int      @map("level_id")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   choices     Choice[]
 
   @@map("question")
@@ -92,7 +94,7 @@ model Attempt {
   quizId           Int      @map("quiz_id")
   userScore        Int      @default(0) @map("user_score")
   maxPossibleScore Int      @default(0) @map("max_possible_score")
-  createdAt        DateTime @default(now()) @map("created_at")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
 
   @@map("attempt")
 }
@@ -112,8 +114,8 @@ model RefreshToken {
   token     String
   user      User     @relation(fields: [userId], references: [id])
   userId    Int      @map("user_id")
-  issuedAt  DateTime @default(now()) @map("issued_at")
-  expiresAt DateTime @map("expires_at")
+  issuedAt  DateTime @default(now()) @map("issued_at") @db.Timestamptz
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
 
   @@map("refresh_token")
 }

@@ -31,6 +31,11 @@ export const adminRequester = buildAuthedRequester(
   generateFakeUser({ role: "admin" }),
 );
 
+export const anonymousRequester = axios.create({
+  baseURL: apiBaseUrl,
+  validateStatus: () => true,
+});
+
 export function buildAuthedRequester(user: User) {
   const { accessToken } = generateAuthTokens(user);
 
