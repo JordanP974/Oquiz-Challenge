@@ -38,3 +38,17 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NSwiaWF0IjoxN
 ###
 GET http://localhost:3001/api/users
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6ImFkbWluIiwiaWF0IjoxNzc1NjQyOTAxLCJleHAiOjE3NzU2NDM4MDF9.ofiSJnCdaOLhIaXKPFH-OlMGlTudz6HoUcXy-1P8ZF8
+
+
+###
+GET http://localhost:3010/api/logs
+
+###
+POST http://localhost:3010/api/logs
+Content-Type: application/json
+
+{
+  "level":"warn",
+  "message":"ceci est un test",
+  "service":"test-service"
+}

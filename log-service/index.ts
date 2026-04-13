@@ -1,5 +1,5 @@
 import { app } from "./src/app.ts";
-import { process } from "node:process";
+import process from "node:process";
 
 const PORT = process.env.PORT || 3000;
 

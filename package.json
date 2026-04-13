@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "install:deps": "npm i --prefix api && npm i --prefix client",
+    "install:deps": "npm i --prefix api && npm i --prefix client && npm i --prefix log-service",
     "install": "npm run install:deps && npm run db:generate --prefix api",
     "dev": "docker compose -f docker-compose.dev.yml up"
   },

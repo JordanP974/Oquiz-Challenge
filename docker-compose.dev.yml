@@ -3,57 +3,180 @@
 # Lancement : docker compose -f docker-compose.dev.yml up
 
 services:
+
+  # ─── Base de données principale (PostgreSQL) ────────────────────────────────
   database:
-    container_name: database
-    image: postgres:17
-    restart: unless-stopped
+    container_name: database          # Nom fixe du conteneur (utilisé comme hostname réseau)
+    image: postgres:17                # Image officielle PostgreSQL, version majeure fixée
+    restart: unless-stopped           # Redémarre automatiquement sauf si arrêté manuellement
     volumes:
-      - oquiz-volume:/var/lib/postgresql/data
+      - oquiz-volume:/var/lib/postgresql/data  # Persiste les données entre les redémarrages
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_USER: ${POSTGRES_USER}          # Injectés depuis le fichier .env.docker
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - ${POSTGRES_LOCAL_PORT}:5432
+      - ${POSTGRES_LOCAL_PORT}:5432   # Expose le port sur la machine hôte pour les outils externes (ex: DBeaver)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      # pg_isready vérifie que Postgres accepte des connexions
+      # $$ est nécessaire pour échapper le $ en YAML (sinon Docker Compose l'interpréterait)
+      interval: 10s     # Fréquence des vérifications
+      timeout: 5s       # Délai max avant d'considérer le check comme échoué
+      retries: 5        # Nombre d'échecs consécutifs avant de passer à l'état "unhealthy"
+      start_period: 10s # Délai de grâce au démarrage (les échecs pendant cette période ne comptent pas)
 
+  # ─── API REST (Express / Node.js) ──────────────────────────────────────────
   api:
-    image: node:22-alpine # On part directement de l'image Node, pas de build
-    working_dir: /app
-    command: sh -c "npm install && npm run dev" # Installation des deps puis démarrage en watch
+    image: node:24-alpine             # Image Node officielle, variante légère Alpine
+    working_dir: /app                 # Répertoire de travail dans le conteneur
+    command: sh -c "npm install && npm run dev"
+    # npm install à chaque démarrage pour synchroniser les dépendances avec le volume monté
+    # npm run dev lance le serveur en mode watch (rechargement à chaud)
     environment:
-      PORT: 3000
-      DATABASE_URL: ${DATABASE_URL}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
-      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
+      PORT: 3000                            # Port d'écoute du serveur Express
+      DATABASE_URL: ${DATABASE_URL}         # URL de connexion Prisma → conteneur "database"
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}   # Origines autorisées par le middleware CORS
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET} # Secret pour signer les JWT
     ports:
-      - ${API_LOCAL_PORT}:3000
+      - ${API_LOCAL_PORT}:3000        # Expose l'API sur la machine hôte
     depends_on:
-      - database
+      database:
+        condition: service_healthy    # Attend que Postgres soit prêt avant de démarrer
     volumes:
-      - ./api:/app # On mappe les sources de l'hôte dans le conteneur
-      - /app/node_modules # Volume anonyme pour isoler les node_modules du conteneur
+      - ./api:/app                    # Monte le code source local dans le conteneur (live reload)
+      - /app/node_modules             # Volume anonyme : isole les node_modules du conteneur de ceux de l'hôte
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "const c=require(''net'').createConnection(3000,''localhost'',()=>{c.end();process.exit(0)});c.on(''error'',()=>process.exit(1))"',
+        ]
+      # Ouvre une connexion TCP sur le port 3000 : exit 0 si le serveur répond, exit 1 sinon
+      # Préféré à wget/curl car plus fiable sur les images alpine (pas de dépendance externe)
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s # npm install peut prendre du temps au premier démarrage
 
+  # ─── Client web (Vite / React) ─────────────────────────────────────────────
   client:
-    image: node:22-alpine # On part directement de l'image Node, pas de build
+    image: node:24-alpine             # Image Node officielle, variante légère Alpine
     working_dir: /app
-    command: sh -c "npm install && npm run dev -- --host" # --host pour exposer Vite hors du conteneur
+    command: sh -c "npm install && npm run dev -- --host"
+    # --host expose le serveur Vite sur toutes les interfaces (nécessaire pour y accéder depuis l'hôte)
     environment:
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL} # URL de l'API consommée côté navigateur (préfixe VITE_ obligatoire)
     ports:
-      - ${CLIENT_LOCAL_PORT}:5173 # Port par défaut de Vite (pas 80 comme nginx en prod)
+      - ${CLIENT_LOCAL_PORT}:5173     # Port par défaut de Vite (5173, pas 80 comme en prod avec nginx)
     depends_on:
-      - api
+      api:
+        condition: service_healthy    # Attend que l'API soit prête avant de démarrer
     volumes:
-      - ./client:/app # On mappe les sources de l'hôte dans le conteneur
-      - /app/node_modules # Volume anonyme pour isoler les node_modules du conteneur
+      - ./client:/app                 # Monte le code source local dans le conteneur (live reload)
+      - /app/node_modules             # Volume anonyme : isole les node_modules du conteneur de ceux de l'hôte
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "const c=require(''net'').createConnection(5173,''localhost'',()=>{c.end();process.exit(0)});c.on(''error'',()=>process.exit(1))"',
+        ]
+      # Même stratégie TCP que l'API, sur le port Vite (5173)
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s # npm install peut prendre du temps au premier démarrage
 
+  # ─── Service de logs (Express / Node.js → MongoDB) ─────────────────────────
+  log-service:
+    image: node:24-alpine             # Image Node officielle, variante légère Alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      PORT: 3000                           # Port d'écoute du serveur Express
+      DATABASE_URL: ${LOG_DATABASE_URL}    # URL de connexion MongoDB → conteneur "log-db"
+    ports:
+      - ${LOG_SERVICE_LOCAL_PORT}:3000     # Expose le service de logs sur la machine hôte
+    depends_on:
+      log-db:
+        condition: service_healthy    # Attend que MongoDB soit prêt avant de démarrer
+    volumes:
+      - ./log-service:/app            # Monte le code source local dans le conteneur (live reload)
+      - /app/node_modules             # Volume anonyme : isole les node_modules du conteneur de ceux de l'hôte
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "const c=require(''net'').createConnection(3000,''localhost'',()=>{c.end();process.exit(0)});c.on(''error'',()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s # npm install peut prendre du temps au premier démarrage
+
+  # ─── Base de données des logs (MongoDB) ────────────────────────────────────
+  log-db:
+    image: mongo:8                    # Image officielle MongoDB, version majeure fixée
+    command: ["--quiet", "--logpath", "/dev/null"]
+    # --quiet réduit la verbosité, --logpath /dev/null supprime les logs système de MongoDB
+    restart: unless-stopped
+    volumes:
+      - log-volume:/data/db           # Persiste les collections MongoDB entre les redémarrages
+    ports:
+      - ${LOG_DB_LOCAL_PORT}:27017    # Port standard MongoDB, exposé sur l'hôte pour inspection
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'mongosh --quiet --eval "db.adminCommand(''ping'').ok" | grep -q 1',
+        ]
+      # mongosh ping renvoie 1 si MongoDB est opérationnel, grep-q 1 valide la réponse
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s # MongoDB est plus lent à initialiser que Postgres
+
+  # ─── Interface d'administration MongoDB (mongo-express) ───────────────────
+  mongo-express:
+    image: mongo-express              # Interface web officielle pour explorer MongoDB (équivalent Adminer)
+    restart: unless-stopped
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://log-db:27017/
+      # URL de connexion vers le conteneur log-db (hostname réseau Docker)
+      ME_CONFIG_BASICAUTH: "false"
+      # Désactive l'authentification basique en développement (ne pas mettre en prod sans auth)
+    ports:
+      - ${MONGO_EXPRESS_LOCAL_PORT}:8081  # Interface accessible via navigateur sur ce port
+    depends_on:
+      log-db:
+        condition: service_healthy    # Inutile de démarrer mongo-express si MongoDB n'est pas prêt
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:8081/"]
+      # wget vérifie que le serveur HTTP de mongo-express répond
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ─── Interface d'administration SQL (Adminer) ──────────────────────────────
   adminer:
-    image: adminer
+    image: adminer                    # Interface web légère pour explorer la base PostgreSQL
     restart: unless-stopped
     ports:
-      - ${ADMINER_LOCAL_PORT}:8080
+      - ${ADMINER_LOCAL_PORT}:8080    # Interface accessible via navigateur sur ce port
     depends_on:
-      - database
+      database:
+        condition: service_healthy    # Inutile de démarrer Adminer si Postgres n'est pas prêt
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:8080/"]
+      # wget est disponible dans l'image Adminer (basée sur Alpine)
+      # -q silence l'output, -O /dev/null ignore le contenu : on vérifie juste que le serveur répond
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
+# ─── Volumes nommés ─────────────────────────────────────────────────────────
 volumes:
-  oquiz-volume:
+  oquiz-volume: # Données PostgreSQL (tables, index, séquences...)
+  log-volume:   # Collections MongoDB (documents de logs)
