@@ -1,3 +1,4 @@
+import type { logger } from "../lib/logger.ts";
 import type { Role } from "../models/index.ts";
 
 declare global {
@@ -7,6 +8,8 @@ declare global {
         id: number;
         role: Role;
       };
+      requestId?: string;
+      log: typeof logger;
     }
   }
 }

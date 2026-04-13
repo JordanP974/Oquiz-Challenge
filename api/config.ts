@@ -9,4 +9,5 @@ export const config = {
   databaseUrl: requireEnv("DATABASE_URL"),
   allowedOrigins: process.env.ALLOWED_ORIGINS || "*",
   accessTokenSecret: requireEnv("ACCESS_TOKEN_SECRET"),
+  logLevel: process.env.LOG_LEVEL || "http",
 };

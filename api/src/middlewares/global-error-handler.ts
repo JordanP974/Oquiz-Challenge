@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { HttpClientError } from "../lib/errors.ts";
 import z from "zod";
+import { logger } from "../lib/logger.ts";
 
 export function globalErrorHandler(
   error: Error,
@@ -29,7 +30,7 @@ export function globalErrorHandler(
   // - ex : throw new NotFoundError()
   // - ex : throw new ConflictError()
   if (error instanceof HttpClientError) {
-    console.info("HttpClientError", error); // Niveau info pour la traçabilité
+    logger.info("HttpClientError", error); // Niveau info pour la traçabilité
 
     return res.status(error.status).json({
       status: error.status,
@@ -38,7 +39,7 @@ export function globalErrorHandler(
   }
 
   // Si l'erreur arrive à ce stade, il faut la logger avec un niveau approprié
-  console.error("Internal server error", error);
+  logger.error("Internal server error", error);
 
   // 4) Gérer les erreurs serveurs - 500
   // Toutes les erreurs non controllées

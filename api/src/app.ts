@@ -8,6 +8,7 @@ import { notFoundMiddleware } from "./middlewares/not-found.middleware.ts";
 import { helmetMiddleware } from "./middlewares/helmet.middleware.ts";
 import { xssSanitizerMiddleware } from "./middlewares/xss-sanitizer.middleware.ts";
 import { swaggerSpec } from "./lib/swagger.ts";
+import { logRequest } from "./middlewares/log-request.middleware.ts";
 
 // Créer une app Express
 export const app = express();
@@ -23,6 +24,9 @@ app.use(express.json());
 
 // Nettoyer les chaînes du body pour prévenir les injections XSS
 app.use(xssSanitizerMiddleware);
+
+// logger des requêtes HTTP
+app.use(logRequest);
 
 // Documentation Swagger (interface web)
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { router as usersRouter } from "./users.router.ts";
 import { router as levelsRouter } from "./levels.router.ts";
 import { router as authRouter } from "./auth.router.ts";
@@ -8,6 +8,10 @@ import { router as choicesRouter } from "./choices.router.ts";
 import { router as tagsRouter } from "./tags.router.ts";
 
 export const router = Router();
+
+router.get("/error", (req: Request, res: Response) => {
+  throw new Error("je suis une vilaine erreur");
+});
 
 router.use(authRouter);
 router.use(usersRouter);
