@@ -20,6 +20,7 @@ export function logRequest(req: Request, res: Response, next: NextFunction) {
       ip: req.ip,
       userAgent: req.get("user-agent"),
       duration,
+      service: "oquiz-api",
     };
     req.log.http("http_request", logObject);
     console.log("-----> Réponse renvoyée", JSON.stringify(logObject, null, 2));

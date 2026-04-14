@@ -13,7 +13,7 @@ export const logger = createLogger({
         timestamp,
         level,
         message,
-        service: "log-service",
+        service: "oquiz-api",
         pid: process.pid,
         ...meta,
       });
@@ -30,6 +30,12 @@ export const logger = createLogger({
       filename: "combined.log",
       maxsize: 5242880,
       maxFiles: 10,
+    }),
+    new transports.Http({
+      level: "http",
+      host: config.logServiceHost,
+      port: config.logServicePort,
+      path: "/api/logs",
     }),
   ],
   exceptionHandlers: [
