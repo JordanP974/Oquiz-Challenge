@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { CreateLogSchema, LogFiltersSchema } from "../validations/logs.ts";
+import { CreateLogSchema } from "../validations/logs.ts";
 import { IdParamSchema } from "../validations/utils.ts";
 import { NotFoundError } from "../lib/errors.ts";
 import * as logService from "../services/logs.service.ts";
@@ -15,20 +15,9 @@ export async function createLog(req: Request, res: Response): Promise<void> {
 }
 
 export async function getLogs(req: Request, res: Response): Promise<void> {
-  const filters = LogFiltersSchema.parse(req.query);
+  const logs = await logService.getLogs();
 
-  const { logs, total } = await logService.getLogs(filters);
-
-  res.json({
-    data: logs,
-    pagination: {
-      total,
-      limit: filters.limit,
-      offset: filters.offset,
-      hasNext: filters.offset + filters.limit < total,
-      hasPrevious: filters.offset > 0,
-    },
-  });
+  res.json({ data: logs });
 }
 
 export async function getLogById(req: Request, res: Response): Promise<void> {
