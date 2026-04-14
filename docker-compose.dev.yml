@@ -33,15 +33,15 @@ services:
     # npm install à chaque démarrage pour synchroniser les dépendances avec le volume monté
     # npm run dev lance le serveur en mode watch (rechargement à chaud)
     environment:
-      PORT: 3000 # Port d'écoute du serveur Express
+      PORT: ${API_PORT} # Port d'écoute du serveur Express
       DATABASE_URL: ${DATABASE_URL} # URL de connexion Prisma → conteneur "database"
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS} # Origines autorisées par le middleware CORS
       ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET} # Secret pour signer les JWT
       LOG_LEVEL: ${LOG_LEVEL}
       LOG_SERVICE_HOST: ${LOG_SERVICE_HOST} # Nom du service Docker (réseau interne)
-      LOG_SERVICE_PORT: 3000 # Port interne du conteneur log-service
+      LOG_SERVICE_PORT: ${LOG_SERVICE_PORT} # Port interne du conteneur log-service
     ports:
-      - ${API_LOCAL_PORT}:3000 # Expose l'API sur la machine hôte
+      - ${API_PORT}:${API_LOCAL_PORT} # Expose l'API sur la machine hôte
     depends_on:
       database:
         condition: service_healthy # Attend que Postgres soit prêt avant de démarrer
@@ -95,10 +95,10 @@ services:
     working_dir: /app
     command: sh -c "npm install && npm run dev"
     environment:
-      PORT: 3000 # Port d'écoute du serveur Express
+      PORT: ${LOG_SERVICE_PORT} # Port d'écoute du serveur Express
       DATABASE_URL: ${LOG_DATABASE_URL} # URL de connexion MongoDB → conteneur "log-db"
     ports:
-      - ${LOG_SERVICE_LOCAL_PORT}:3000 # Expose le service de logs sur la machine hôte
+      - ${LOG_SERVICE_LOCAL_PORT}:${LOG_SERVICE_PORT} # Expose le service de logs sur la machine hôte
     depends_on:
       log-db:
         condition: service_healthy # Attend que MongoDB soit prêt avant de démarrer
