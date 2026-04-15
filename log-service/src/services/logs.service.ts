@@ -52,20 +52,14 @@ export async function createMultipleLogs(logs: CreateLogRequest[]) {
 export async function getLogs(
   filters: LogFiltersRequest,
 ): Promise<LogsWithPagination> {
-  const mongoFilter: any = {};
   const collection = mongoClient.db().collection("logs");
+  const { limit, offset, startDate, endDate, ...activeFilters } = filters;
+  const mongoFilter: any = { ...activeFilters };
 
-  if (filters.service) mongoFilter.service = filters.service;
-  if (filters.level) mongoFilter.level = filters.level;
-  if (filters.environment) mongoFilter.environment = filters.environment;
-  if (filters.userId) mongoFilter.userId = filters.userId;
-  if (filters.requestId) mongoFilter.requestId = filters.requestId;
-  if (filters.sessionId) mongoFilter.sessionId = filters.sessionId;
-
-  if (filters.startDate || filters.endDate) {
+  if (startDate || endDate) {
     mongoFilter.timestamp = {};
-    if (filters.startDate) mongoFilter.timestamp.$gte = filters.startDate;
-    if (filters.endDate) mongoFilter.timestamp.$lte = filters.endDate;
+    if (startDate) mongoFilter.timestamp.$gte = startDate;
+    if (endDate) mongoFilter.timestamp.$lte = endDate;
   }
 
   const [logs, total] = await Promise.all([
