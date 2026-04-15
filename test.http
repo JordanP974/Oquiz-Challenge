@@ -60,19 +60,22 @@ Content-Type: application/json
 {
   "logs": [
     {
-      "level":"warn",
+      "level":"http",
   "message":"ceci est un test",
   "service":"test-service"
     },
     {
-      "level":"warn",
+      "level":"http",
   "message":"ceci est un test",
   "service":"test-service"
     },
     {
-      "level":"warn",
+      "level":"http",
   "message":"ceci est un test",
   "service":"test-service"
     }
   ]
 }
+
+###
+GET http://localhost:3010/api/logs/stats?service=oquiz-api

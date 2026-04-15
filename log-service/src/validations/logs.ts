@@ -49,7 +49,15 @@ export const LogFilterSchema = z.object({
   offset: z.coerce.number().optional().default(0),
 });
 
+export const LogStatsFiltersSchema = z.object({
+  service: z.string().optional(),
+  environment: z.string().optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+});
+
 export type CreateLogRequest = z.infer<typeof CreateLogSchema>;
 export type InputCreateLogRequest = z.input<typeof CreateLogSchema>;
 export type LogFiltersRequest = z.infer<typeof LogFilterSchema>;
 export type LogLevel = z.infer<typeof LogLevelSchema>;
+export type LogStatsFiltersRequest = z.infer<typeof LogStatsFiltersSchema>;

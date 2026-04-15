@@ -3,6 +3,7 @@ import {
   CreateLogSchema,
   CreateMultipleLogSchema,
   LogFilterSchema,
+  LogStatsFiltersSchema,
 } from "../validations/logs.ts";
 import { IdParamSchema } from "../validations/utils.ts";
 import { NotFoundError } from "../lib/errors.ts";
@@ -62,4 +63,11 @@ export async function getLogById(req: Request, res: Response): Promise<void> {
   res.json({
     data: log,
   });
+}
+
+export async function getLogStats(req: Request, res: Response): Promise<void> {
+  const filters = await LogStatsFiltersSchema.parseAsync(req.query);
+  const stats = await logService.getLogStats(filters);
+
+  res.json({ data: stats });
 }
