@@ -11,11 +11,11 @@ export const app = express();
 
 app.use(express.json());
 
-app.use((req: Request, res: Response, next: NextFunction) => {
-  console.log("--- requête reçue---");
-  console.log(JSON.stringify(req.body));
-  next();
-});
+// app.use((req: Request, res: Response, next: NextFunction) => {
+//   console.log("--- requête reçue---");
+//   console.log(JSON.stringify(req.body));
+//   next();
+// });
 
 app.use("/api", router);
 app.use(notFoundMiddleware);

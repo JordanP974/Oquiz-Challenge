@@ -1,6 +1,10 @@
 import { mongoClient } from "../lib/db.ts";
 import { ObjectId } from "mongodb";
-import type { CreateLogRequest, LogLevel } from "../validations/logs.ts";
+import {
+  type CreateLogRequest,
+  type LogLevel,
+  type LogFiltersRequest,
+} from "../validations/logs.js";
 import { NotFoundError } from "../lib/errors.ts";
 
 // Types pour les réponses
@@ -22,22 +26,58 @@ export interface LogDocument {
   stackTrace?: string;
 }
 
-export async function createLog(data: CreateLogRequest) {
+export interface LogsWithPagination {
+  logs: LogDocument[];
+  total: number;
+}
+
+export async function createLog(log: CreateLogRequest) {
   const logData = {
-    ...data,
+    ...log,
     timestamp: new Date(),
-    environment: data.environment || "development",
+    environment: log.environment || "development",
   };
   await mongoClient.db().collection("logs").insertOne(logData);
 }
 
-export async function getLogs(): Promise<LogDocument[]> {
-  const logs = await mongoClient
-    .db()
-    .collection("logs")
-    .find<LogDocument>({})
-    .toArray();
-  return logs;
+export async function createMultipleLogs(logs: CreateLogRequest[]) {
+  const enhancedLogs = logs.map(log => ({
+    ...log,
+    timestamp: new Date(),
+    environment: log.environment || "development",
+  }));
+  await mongoClient.db().collection("logs").insertMany(enhancedLogs);
+}
+
+export async function getLogs(
+  filters: LogFiltersRequest,
+): Promise<LogsWithPagination> {
+  const mongoFilter: any = {};
+  const collection = mongoClient.db().collection("logs");
+
+  if (filters.service) mongoFilter.service = filters.service;
+  if (filters.level) mongoFilter.level = filters.level;
+  if (filters.environment) mongoFilter.environment = filters.environment;
+  if (filters.userId) mongoFilter.userId = filters.userId;
+  if (filters.requestId) mongoFilter.requestId = filters.requestId;
+  if (filters.sessionId) mongoFilter.sessionId = filters.sessionId;
+
+  if (filters.startDate || filters.endDate) {
+    mongoFilter.timestamp = {};
+    if (filters.startDate) mongoFilter.timestamp.$gte = filters.startDate;
+    if (filters.endDate) mongoFilter.timestamp.$lte = filters.endDate;
+  }
+
+  const [logs, total] = await Promise.all([
+    collection
+      .find<LogDocument>(mongoFilter)
+      .sort({ timestamp: -1 })
+      .skip(filters.offset)
+      .limit(filters.limit)
+      .toArray(),
+    collection.countDocuments(mongoFilter),
+  ]);
+  return { logs, total };
 }
 
 export async function getLogById(id: string): Promise<LogDocument | null> {

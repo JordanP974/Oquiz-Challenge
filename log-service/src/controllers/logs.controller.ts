@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { CreateLogSchema } from "../validations/logs.ts";
+import {
+  CreateLogSchema,
+  CreateMultipleLogSchema,
+  LogFilterSchema,
+} from "../validations/logs.ts";
 import { IdParamSchema } from "../validations/utils.ts";
 import { NotFoundError } from "../lib/errors.ts";
 import * as logService from "../services/logs.service.ts";
@@ -14,10 +18,36 @@ export async function createLog(req: Request, res: Response): Promise<void> {
   });
 }
 
-export async function getLogs(req: Request, res: Response): Promise<void> {
-  const logs = await logService.getLogs();
+export async function createMultipleLogs(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const { logs } = await CreateMultipleLogSchema.parseAsync(req.body);
 
-  res.json({ data: logs });
+  await logService.createMultipleLogs(logs);
+
+  res.status(201).json({
+    message: `${logs.length} logs créés avec succès`,
+  });
+}
+
+export async function getLogs(req: Request, res: Response): Promise<void> {
+  const filters = await LogFilterSchema.parseAsync(req.query);
+
+  console.log(filters);
+
+  const { logs, total } = await logService.getLogs(filters);
+
+  res.json({
+    data: logs,
+    pagination: {
+      total,
+      limit: filters.limit,
+      offset: filters.offset,
+      hasNext: filters.offset + filters.limit < total,
+      hasPrevious: filters.offset > 0,
+    },
+  });
 }
 
 export async function getLogById(req: Request, res: Response): Promise<void> {

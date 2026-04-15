@@ -29,6 +29,27 @@ export const CreateLogSchema = z.looseObject({
   timestamp: z.coerce.date().default(new Date()),
 });
 
+export const CreateMultipleLogSchema = z.object({
+  logs: z
+    .array(CreateLogSchema)
+    .min(1)
+    .max(1000, "Maxiumum 1000 logs par batch"),
+});
+
+export const LogFilterSchema = z.object({
+  service: z.string().optional(),
+  level: LogLevelSchema.optional(),
+  environment: z.string().optional(),
+  userId: z.string().optional(),
+  requestId: z.string().optional(),
+  sessionId: z.string().optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+  limit: z.coerce.number().optional().default(100),
+  offset: z.coerce.number().optional().default(0),
+});
+
 export type CreateLogRequest = z.infer<typeof CreateLogSchema>;
 export type InputCreateLogRequest = z.input<typeof CreateLogSchema>;
+export type LogFiltersRequest = z.infer<typeof LogFilterSchema>;
 export type LogLevel = z.infer<typeof LogLevelSchema>;

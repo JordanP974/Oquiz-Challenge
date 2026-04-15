@@ -41,7 +41,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Mywicm9sZSI6I
 
 
 ###
-GET http://localhost:3010/api/logs
+GET http://localhost:3010/api/logs?service=oquiz-api
 
 ###
 POST http://localhost:3010/api/logs
@@ -51,4 +51,28 @@ Content-Type: application/json
   "level":"warn",
   "message":"ceci est un test",
   "service":"test-service"
+}
+
+###
+POST http://localhost:3010/api/logs/batch
+Content-Type: application/json
+
+{
+  "logs": [
+    {
+      "level":"warn",
+  "message":"ceci est un test",
+  "service":"test-service"
+    },
+    {
+      "level":"warn",
+  "message":"ceci est un test",
+  "service":"test-service"
+    },
+    {
+      "level":"warn",
+  "message":"ceci est un test",
+  "service":"test-service"
+    }
+  ]
 }
