@@ -199,11 +199,7 @@ services:
     ports:
       - ${FILE_POSTGRES_LOCAL_PORT}:5432 # Expose le port sur la machine hôte pour les outils externes (ex: DBeaver)
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB",
-        ]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       # pg_isready vérifie que Postgres accepte des connexions
       # $$ est nécessaire pour échapper le $ en YAML (sinon Docker Compose l'interpréterait)
       interval: 10s # Fréquence des vérifications

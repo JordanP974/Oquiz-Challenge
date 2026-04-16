@@ -1,0 +1,131 @@
+# ─── Variables ─────────────────────────────────────────────────────────────────
+@apiUrl = http://localhost:3000/api
+@logUrl = http://localhost:3010/api
+@fileUrl = http://localhost:3020/api
+
+@email = camille.delmas@gmail.com
+@password = 12345Jaimelechocolat
+
+# ─── Auth ───────────────────────────────────────────────────────────────────────
+
+### Register
+POST {{apiUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstname": "Camille",
+  "lastname": "Delmas",
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "confirm": "{{password}}"
+}
+
+### Login
+# @name login
+POST {{apiUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Me
+GET {{apiUrl}}/auth/me
+Authorization: Bearer {{login.response.body.accessToken.token}}
+
+### Refresh
+# @name refresh
+POST {{apiUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.refreshToken.token}}"
+}
+
+### Logout
+GET {{apiUrl}}/auth/logout
+Authorization: Bearer {{login.response.body.accessToken.token}}
+
+# ─── Users ──────────────────────────────────────────────────────────────────────
+
+### Get all users (admin)
+GET {{apiUrl}}/users
+Authorization: Bearer {{login.response.body.accessToken.token}}
+
+# ─── Log service ────────────────────────────────────────────────────────────────
+
+### Get logs
+GET {{logUrl}}/logs?service=oquiz-api
+
+### Post log
+POST {{logUrl}}/logs
+Content-Type: application/json
+
+{
+  "level": "warn",
+  "message": "ceci est un test",
+  "service": "test-service"
+}
+
+### Post logs batch
+POST {{logUrl}}/logs/batch
+Content-Type: application/json
+
+{
+  "logs": [
+    {
+      "level": "http",
+      "message": "ceci est un test level http",
+      "service": "test-service"
+    },
+    {
+      "level": "error",
+      "message": "ceci est un test level error",
+      "service": "test-service"
+    },
+    {
+      "level": "warn",
+      "message": "ceci est un test level warn",
+      "service": "test-service"
+    }
+  ]
+}
+
+### Get log stats
+GET {{logUrl}}/logs/stats?service=oquiz-api
+
+# ─── File service ────────────────────────────────────────────────────────────────
+
+### Upload file
+POST {{fileUrl}}/files
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="file"; filename="chocolatine.webp"
+Content-Type: image/webp
+
+< ./chocolatine.webp
+------Boundary--
+
+### Upload multifile
+POST {{fileUrl}}/files
+Content-Type: multipart/form-data; boundary=----BoundaryMulti
+
+------BoundaryMulti
+Content-Disposition: form-data; name="file"; filename="gandalf.webp"
+Content-Type: image/webp
+
+< ./gandalf.webp
+------BoundaryMulti
+Content-Disposition: form-data; name="file"; filename="decker.jpeg"
+Content-Type: image/jpeg
+
+< ./decker.jpeg
+------BoundaryMulti--
+
+### get file
+GET {{fileUrl}}/files/5
+
+### get file througth proxy
+GET {{apiUrl}}/files/4

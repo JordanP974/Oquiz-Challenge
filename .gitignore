@@ -1,6 +1,6 @@
 .env.docker
 generated/
-
+uploads/
 # OSX
 .DS_Store
 

@@ -6,6 +6,7 @@ import { router as quizzesRouter } from "./quizzes.router.ts";
 import { router as questionsRouter } from "./questions.router.ts";
 import { router as choicesRouter } from "./choices.router.ts";
 import { router as tagsRouter } from "./tags.router.ts";
+import { router as filesRouter } from "./files.router.ts";
 
 export const router = Router();
 
@@ -20,3 +21,4 @@ router.use(quizzesRouter);
 router.use(questionsRouter);
 router.use(choicesRouter);
 router.use(tagsRouter);
+router.use(filesRouter);

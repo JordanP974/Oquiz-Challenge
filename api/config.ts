@@ -12,4 +12,6 @@ export const config = {
   logLevel: process.env.LOG_LEVEL || "http",
   logServiceHost: process.env.LOG_SERVICE_HOST || "log-service",
   logServicePort: parseInt(process.env.LOG_SERVICE_PORT || "3000", 10),
+  fileServiceHost: process.env.FILE_SERVICE_HOST || "file-service",
+  fileServicePort: parseInt(process.env.FILE_SERVICE_PORT || "3000", 10),
 };

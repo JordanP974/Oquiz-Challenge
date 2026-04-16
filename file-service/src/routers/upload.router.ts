@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { uploadFile } from "../controllers/upload.controller.ts";
+import { uploadFile, getFile } from "../controllers/upload.controller.ts";
 
 export const router = Router();
 
 router.post("/files", uploadFile);
+router.get("/files/:id", getFile);
