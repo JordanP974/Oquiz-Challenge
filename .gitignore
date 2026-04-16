@@ -1,4 +1,5 @@
 .env.docker
+generated/
 
 # OSX
 .DS_Store

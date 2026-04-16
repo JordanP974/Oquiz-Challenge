@@ -160,6 +160,57 @@ services:
       retries: 5
       start_period: 15s
 
+  file-service:
+    image: node:24-alpine # Image Node officielle, variante légère Alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      PORT: ${FILE_SERVICE_PORT} # Port d'écoute du serveur Express
+      DATABASE_URL: ${FILE_DATABASE_URL} # URL de connexion MongoDB → conteneur "log-db"
+    ports:
+      - ${FILE_SERVICE_LOCAL_PORT}:${FILE_SERVICE_PORT} # Expose le service de logs sur la machine hôte
+    depends_on:
+      file-db:
+        condition: service_healthy # Attend que MongoDB soit prêt avant de démarrer
+    volumes:
+      - ./file-service:/app # Monte le code source local dans le conteneur (live reload)
+      - /app/node_modules # Volume anonyme : isole les node_modules du conteneur de ceux de l'hôte
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "const c=require(''net'').createConnection(3000,''localhost'',()=>{c.end();process.exit(0)});c.on(''error'',()=>process.exit(1))"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s # npm install peut prendre du temps au premier démarrage
+
+  file-db:
+    container_name: file-db # Nom fixe du conteneur (utilisé comme hostname réseau)
+    image: postgres:17 # Image officielle PostgreSQL, version majeure fixée
+    restart: unless-stopped # Redémarre automatiquement sauf si arrêté manuellement
+    volumes:
+      - file-volume:/var/lib/postgresql/data # Persiste les données entre les redémarrages
+    environment:
+      POSTGRES_USER: ${FILE_POSTGRES_USER} # Injectés depuis le fichier .env.docker
+      POSTGRES_PASSWORD: ${FILE_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${FILE_POSTGRES_DB}
+    ports:
+      - ${FILE_POSTGRES_LOCAL_PORT}:5432 # Expose le port sur la machine hôte pour les outils externes (ex: DBeaver)
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB",
+        ]
+      # pg_isready vérifie que Postgres accepte des connexions
+      # $$ est nécessaire pour échapper le $ en YAML (sinon Docker Compose l'interpréterait)
+      interval: 10s # Fréquence des vérifications
+      timeout: 5s # Délai max avant d'considérer le check comme échoué
+      retries: 5 # Nombre d'échecs consécutifs avant de passer à l'état "unhealthy"
+      start_period: 10s # Délai de grâce au démarrage (les échecs pendant cette période ne comptent pas)
+
   # ─── Interface d'administration SQL (Adminer) ──────────────────────────────
   adminer:
     image: adminer # Interface web légère pour explorer la base PostgreSQL
@@ -182,3 +233,4 @@ services:
 volumes:
   oquiz-volume: # Données PostgreSQL (tables, index, séquences...)
   log-volume: # Collections MongoDB (documents de logs)
+  file-volume: # Collections MongoDB (documents de logs)
